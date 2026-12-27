@@ -60,7 +60,7 @@ def de_la_liste() -> list[Morceau]:
     if fautes:
         raise SystemExit(f'musique/liste.txt, lignes mal écrites (ambiance|nom de fichier|titre) : {fautes}')
     dossier = reglages.exiger('musique')
-    fichiers = sorted(Path(d) / n for d, _, noms in os.walk(dossier) for n in noms)
+    fichiers = sorted(Path(d) / n for d, _, noms in os.walk(dossier) for n in noms if Path(n).suffix.lower() in FORMATS)
     out = [(a, trouver(fichiers, bout), titre) for a, bout, titre in choix]
     absents = [titre for _, f, titre in out if f is None]
     if absents:

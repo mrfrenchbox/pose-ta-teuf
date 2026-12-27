@@ -66,3 +66,18 @@ def test_la_fiche_protege_les_guillemets(tmp_path, monkeypatch):
     monkeypatch.setattr(musique, 'FICHE', tmp_path / 'teuf_morceaux.luau')
     musique.ecrire_fiche([('acid', 'son_01.wav', 'Le "gros" \\ kick')], [])
     assert r'title = "Le \"gros\" \\ kick"' in musique.FICHE.read_text(encoding='utf-8')
+
+
+def test_la_liste_ignore_les_fichiers_qui_ne_sont_pas_du_son(tmp_path, monkeypatch):
+    sons = tmp_path / 'sons'
+    sons.mkdir()
+    for nom in ('Artiste - Morceau.jpg', 'Artiste - Morceau.mp3', 'Artiste - Seul.jpg'):
+        (sons / nom).touch()
+    monkeypatch.setattr(musique, 'MUSIQUE', tmp_path)
+    monkeypatch.setattr(musique.reglages, 'exiger', lambda _cle: sons)
+    liste = tmp_path / 'liste.txt'
+    liste.write_text('acid|Artiste - Morceau|Mon titre\n', encoding='utf-8')
+    assert musique.de_la_liste() == [('acid', sons / 'Artiste - Morceau.mp3', 'Mon titre')]
+    liste.write_text('acid|Artiste - Seul|Une pochette sans morceau\n', encoding='utf-8')
+    with pytest.raises(SystemExit, match='introuvables'):
+        musique.de_la_liste()
