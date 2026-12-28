@@ -51,6 +51,12 @@ def test_sans_openrage_on_installe_sans_fabriquer(machine, monkeypatch):
     assert faits == ['installer']
 
 
+def test_un_fichier_avec_la_marque_de_windows_se_complete(machine):
+    (machine / 'reglages.json').write_text(json.dumps({'musique': '/sons'}), encoding='utf-8-sig')
+    assistant.regler(repondre(str(machine / 'VODKA'), '', ''))
+    assert set(json.loads((machine / 'reglages.json').read_text(encoding='utf-8'))) == {'musique', 'vise'}
+
+
 def test_abandonner_ne_copie_rien(machine, monkeypatch):
     monkeypatch.setattr(installation, 'installer', lambda: pytest.fail('rien ne doit être copié'))
 

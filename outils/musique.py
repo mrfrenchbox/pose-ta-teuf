@@ -54,7 +54,7 @@ def de_la_liste() -> list[Morceau]:
     liste = MUSIQUE / 'liste.txt'
     if not liste.exists():
         return []
-    lignes = [x for x in liste.read_text(encoding='utf-8').splitlines() if x.strip() and not x.startswith('#')]
+    lignes = [x for x in liste.read_text(encoding='utf-8-sig').splitlines() if x.strip() and not x.startswith('#')]
     choix = [x.split('|') for x in lignes]
     fautes = [x for x, c in zip(lignes, choix) if len(c) != 3 or c[0] not in AMBIANCES]
     if fautes:

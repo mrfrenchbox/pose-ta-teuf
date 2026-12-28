@@ -81,3 +81,11 @@ def test_la_liste_ignore_les_fichiers_qui_ne_sont_pas_du_son(tmp_path, monkeypat
     liste.write_text('acid|Artiste - Seul|Une pochette sans morceau\n', encoding='utf-8')
     with pytest.raises(SystemExit, match='introuvables'):
         musique.de_la_liste()
+
+
+def test_la_liste_accepte_la_marque_ajoutee_par_windows(tmp_path, monkeypatch):
+    (tmp_path / 'Artiste - Morceau.mp3').touch()
+    monkeypatch.setattr(musique, 'MUSIQUE', tmp_path)
+    monkeypatch.setattr(musique.reglages, 'exiger', lambda _cle: tmp_path)
+    (tmp_path / 'liste.txt').write_text('acid|Artiste - Morceau|Mon titre\n', encoding='utf-8-sig')
+    assert musique.de_la_liste() == [('acid', tmp_path / 'Artiste - Morceau.mp3', 'Mon titre')]

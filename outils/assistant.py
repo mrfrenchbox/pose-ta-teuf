@@ -53,7 +53,7 @@ def regler(lire: Callable[[str], str]) -> None:
             nouveaux[cle] = chemin.as_posix()
     if nouveaux:
         fichier = reglages.FICHIER
-        avant = json.loads(fichier.read_text(encoding='utf-8')) if fichier.exists() else {}
+        avant = json.loads(fichier.read_text(encoding='utf-8-sig')) if fichier.exists() else {}
         fichier.write_text(json.dumps(avant | nouveaux, ensure_ascii=False, indent=4) + '\n', encoding='utf-8')
 
 

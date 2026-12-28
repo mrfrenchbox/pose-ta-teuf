@@ -23,7 +23,7 @@ def lire() -> dict[str, Path | None]:
     fichier = {}
     if FICHIER.exists():
         try:
-            fichier = json.loads(FICHIER.read_text(encoding='utf-8'))
+            fichier = json.loads(FICHIER.read_text(encoding='utf-8-sig'))      # -sig : certains éditeurs Windows ajoutent une marque au début
         except json.JSONDecodeError as e:
             raise SystemExit(f'reglages.json est mal écrit : {e}. Sous Windows, écris les chemins avec des / ou des \\\\.')
         inconnues = set(fichier) - set(CLES)

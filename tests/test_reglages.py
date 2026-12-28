@@ -1,5 +1,6 @@
 """Les réglages de la machine : fichier, variables d'environnement, messages clairs."""
 import json
+from pathlib import Path
 
 import pytest
 
@@ -37,6 +38,11 @@ def test_un_fichier_casse_est_explique(fichier):
     fichier.write_text('{"jeu": "C:\\Jeux"}', encoding='utf-8')
     with pytest.raises(SystemExit, match='mal écrit'):
         reglages.lire()
+
+
+def test_la_marque_ajoutee_par_windows_ne_gene_pas(fichier):
+    fichier.write_text(json.dumps({'jeu': 'C:/Jeux'}), encoding='utf-8-sig')
+    assert reglages.lire()['jeu'] == Path('C:/Jeux')
 
 
 def test_un_reglage_absent_dit_quoi_faire(fichier):
