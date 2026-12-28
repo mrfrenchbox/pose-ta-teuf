@@ -172,4 +172,5 @@ return {
     ["À vendre : %s, %d $"] = "Te koop: %s, %d $",
     ["Ça monte"] = "Het bouwt op",
     ["Ça se calme, la police s'éloigne"] = "Het wordt rustiger, de politie vertrekt",
+    ["Ici, les armes restent rangées : c'est la teuf"] = "Wapens blijven hier opgeborgen: het is een feest",
 }

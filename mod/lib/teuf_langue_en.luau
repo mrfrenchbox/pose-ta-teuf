@@ -172,4 +172,5 @@ return {
     ["À vendre : %s, %d $"] = "For sale: %s, %d $",
     ["Ça monte"] = "Building up",
     ["Ça se calme, la police s'éloigne"] = "It's calming down, the police are leaving",
+    ["Ici, les armes restent rangées : c'est la teuf"] = "Weapons stay holstered here: it's a party",
 }

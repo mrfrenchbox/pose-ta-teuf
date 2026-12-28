@@ -172,4 +172,5 @@ return {
     ["À vendre : %s, %d $"] = "Na prodej: %s, %d $",
     ["Ça monte"] = "Rozjíždí se to",
     ["Ça se calme, la police s'éloigne"] = "Uklidňuje se to, policie odjíždí",
+    ["Ici, les armes restent rangées : c'est la teuf"] = "Zbraně tu zůstávají schované: je to párty",
 }
