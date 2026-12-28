@@ -20,7 +20,7 @@ PromptHub.hooks.prompt_remove = function(id) boutons[id] = nil; return true, nil
 PromptHub.hooks.prompt_pressed = function() return appui end
 
 local MUR = { x = Trip.PLACE.x, y = Trip.PLACE.y, z = 5 }
-local mode, histoire, teuf, voyage, now, ms, vides
+local mode, histoire, teuf, voyage, now, ms, vides, posee
 
 local function placer(x, y, voiture)
     T.fake("ENTITY::GET_ENTITY_COORDS", "v3", x, y, 5)
@@ -65,10 +65,11 @@ local function monde()
     vise.storage.set("histoire", nil)
     vise.storage.set("partie", nil)
     vise.storage.set("joue", nil)
-    boutons, teuf, voyage, now, ms, vides = {}, nil, false, 0, 0, 0
+    boutons, teuf, voyage, now, ms, vides, posee = {}, nil, false, 0, 0, 0, nil
     mode = Mode.new(function() end)
     histoire = Histoire.new({
         mode = mode, partir = function() voyage = true; return true end, en_route = function() return voyage end,
+        poser = function(at, facing) posee = { at = at, facing = facing }; teuf = nouvelle_teuf(); return true end,
         teuf = function() return teuf end, vider = function() vides += 1 end, remballer = function() teuf = nil end,
     })
     mode.histoire = histoire
@@ -94,12 +95,25 @@ T.test("l'appel, la route, on se gare, on descend", function()
     T.assert_called("MAP::BLIP_ADD_FOR_COORDS")
     placer(MUR.x + 200, MUR.y, true); avancer(1)
     T.equal(histoire.flow:current_state(), "garer")
+    T.truthy(posee, "la teuf se monte pendant qu'on arrive")
     T.equal(voyage, false)
+    T.truthy(posee.facing > 0, "le mur regarde le joueur, qui arrive par l'est")
     placer(MUR.x + 900, MUR.y, true); avancer(0.5)
     T.equal(histoire.flow:current_state(), "route")
     placer(MUR.x + 200, MUR.y, false); avancer(0.5)
-    T.equal(voyage, true)
-    T.equal(histoire.flow:current_state(), "montage")
+    T.equal(voyage, false, "pas de téléportation : on finit à pied")
+    T.equal(histoire.flow:current_state(), "son")
+end)
+
+T.test("si le sol n'est pas encore chargé, l'équipe réessaie", function()
+    monde()
+    local essais = 0
+    histoire.o.poser = function() essais += 1; if essais < 3 then return false end; teuf = nouvelle_teuf(); return true end
+    histoire:choisir("histoire_debut")
+    avancer(1); PhoneComms.find("teuf_infoline"):answer(); avancer(16)
+    placer(MUR.x + 200, MUR.y, false); avancer(5)
+    T.equal(essais, 3)
+    T.equal(histoire.flow:current_state(), "son")
 end)
 
 T.test("on suit le son jusqu'à la piste, puis le groupe cale", function()

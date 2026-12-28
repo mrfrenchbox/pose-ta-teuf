@@ -13,6 +13,7 @@ local Histoire = require("teuf_histoire")
 local Jeu = require("teuf_jeu")
 local Ksam = require("teuf_ksam")
 local Mode = require("teuf_mode")
+local Paix = require("teuf_paix")
 local Plan = require("teuf_plan")
 local Radio = require("teuf_radio")
 local Site = require("teuf_site")
@@ -89,6 +90,7 @@ local trip: any = nil -- voyage en cours vers le terrain
 local dark = 0 -- écran noir du voyage, de 0 à 1
 local mode: any = nil -- la partie en cours, créée plus bas
 local histoire: any = nil -- pareil
+local paix: any = nil -- pas de police ni de coups de feu à la teuf
 local orphans: { Flight } = {} -- demandes encore en route quand la teuf a été remballée
 
 local log, call, say = Jeu.log, Jeu.call, Jeu.say
@@ -528,6 +530,21 @@ local function go(): boolean
     return true
 end
 
+-- Le tutoriel : la teuf de Ksam se monte sur son terrain pendant que le joueur arrive, face à lui.
+-- Rend faux tant que le sol n'est pas chargé là-bas, ou si autre chose est déjà posé.
+local function set_up(at: Plan.Vec, facing: number): boolean
+    if teuf or trip then
+        return teuf ~= nil
+    end
+    local z, found = ground(at.x, at.y, at.z)
+    if not found then
+        return false
+    end
+    call("CLOCK::SET_CLOCK_TIME", "i32,i32,i32,b->", NIGHT.hour, NIGHT.minute, 0, false)
+    launch({ x = at.x, y = at.y, z = z + 1 }, facing, true)
+    return teuf ~= nil
+end
+
 -- Les danseurs rentrent, l'équipe reste.
 local function send_home()
     local t = teuf
@@ -641,10 +658,11 @@ mode = Mode.new(say, function(hour)
     call("CLOCK::SET_CLOCK_TIME", "i32,i32,i32,b->", hour, 0, 0, false)
 end)
 histoire = Histoire.new({
-    mode = mode, partir = go, vider = send_home, remballer = pack_up,
+    mode = mode, partir = go, poser = set_up, vider = send_home, remballer = pack_up,
     en_route = function() return trip ~= nil end, teuf = function() return teuf end,
 })
 mode.histoire = histoire
+paix = Paix.new(call, say)
 
 vise.ui.on_hud(function()
     if not trip then
@@ -663,6 +681,8 @@ end)
 vise.on_tick(function(dt: number)
     clock += dt
     dark = math.clamp(dark + (if trip then dt / CURTAIN.close else -dt / CURTAIN.open), 0, 1)
+    local ped, at = Jeu.joueur()
+    paix:tick(clock, teuf ~= nil or trip ~= nil or histoire:active(), ped, at, if teuf then teuf.center else nil)
     if trip and trip_tick() then
         return
     end

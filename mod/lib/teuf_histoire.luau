@@ -25,7 +25,9 @@ type Suite = { [string]: any }
 local NOM = "Ksam Ostranyt"
 local MONTE, PLEIN_FEU, MATIN = Deroule.MOMENTS[3], Deroule.MOMENTS[4], Deroule.MOMENTS[5]
 local LIEU = { x = Trip.PLACE.x, y = Trip.PLACE.y, z = 10 }
-local PRES, LOIN = 260, 360 -- mètres du point : on peut se garer ; on est reparti
+local TERRAIN = { x = -4257, y = 5570, z = 108.2 } -- le rond plat de l'aérodrome, trouvé par le voyage le 29.12.2026
+local PRES, LOIN = 260, 360 -- mètres du point : l'équipe monte, on peut se garer ; on est reparti
+local RETENTE_POSE = 2 -- secondes entre deux essais de montage, le temps que le sol se charge
 local PISTE = 16 -- mètres du mur : on y est
 local PORTEE = 3.5 -- mètres pour agir
 local FORT, BAS = 0, 0.55 -- éloignement du son, part de la portée du mur
@@ -47,7 +49,8 @@ local DECHETS = {
 
 export type Outils = {
     mode: any,
-    partir: () -> boolean, -- lance le voyage vers la teuf ; faux si le joueur ne peut pas
+    partir: () -> boolean, -- « Y aller tout de suite » : le voyage, sans la route ; faux si le joueur ne peut pas
+    poser: (at: Plan.Vec, facing: number) -> boolean, -- monte la teuf ici, sans voyage ; faux si le sol n'est pas prêt
     en_route: () -> boolean,
     teuf: () -> any, -- la teuf posée, ou nil
     vider: () -> (), -- les danseurs rentrent chez eux
@@ -144,16 +147,22 @@ function Histoire:etapes_route(): Suite
                 prochain = 0
                 objectif:montrer("Gare-toi et descends, tu finis à pied")
             end,
+            -- La teuf se monte pendant qu'on arrive : on la trouve à pied, au son, sans téléportation.
             on_tick = function(ctx)
                 local ped, at = Jeu.joueur()
                 if not ped or not at then
                     return
                 elseif not proche(at, LIEU.x, LIEU.y, LOIN) then
                     ctx:transition("route")
-                elseif not Jeu.en_voiture(ped) and secondes(ctx) >= prochain then
-                    prochain = secondes(ctx) + ATTENTE.retente
-                    if o.partir() then
-                        ctx:transition("montage")
+                elseif not o.teuf() then
+                    if secondes(ctx) >= prochain then
+                        prochain = secondes(ctx) + RETENTE_POSE
+                        o.poser(TERRAIN, Plan.heading_to(at.x, at.y, TERRAIN.x, TERRAIN.y))
+                    end
+                else
+                    self.sur_place = true
+                    if not Jeu.en_voiture(ped) then
+                        ctx:transition("son")
                     end
                 end
             end,
