@@ -41,6 +41,12 @@ def test_retrouve_le_tempo_et_les_kicks(tmp_path, bpm):
     ('03 - Artiste_Titre', 'Artiste Titre'),
     ('Artiste - Titre [dQw4w9WgXcQ]', 'Artiste - Titre'),
     ('Artiste - Titre (Free Download)', 'Artiste - Titre'),
+    ('Artiste - Titre [dQw4w_WgXcQ]', 'Artiste - Titre'),
+    ('Artiste_-_Titre_[FREE_DL]', 'Artiste - Titre'),
+    ('Artiste - Titre (Freetekno Remix)', 'Artiste - Titre (Freetekno Remix)'),
+    ('Artiste - Titre (Free Party Mix)', 'Artiste - Titre (Free Party Mix)'),
+    ('Artiste - Titre (Underground)', 'Artiste - Titre (Underground)'),
+    ('Artiste - Titre [Soundsystem]', 'Artiste - Titre [Soundsystem]'),
     ('23', '23'),
 ])
 def test_titre_propre(brut, propre):

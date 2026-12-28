@@ -31,7 +31,9 @@ Morceau = tuple[str, Path, str]       # ambiance, fichier, titre
 
 def titre_propre(nom: str) -> str:
     """« 03 - Artiste_Titre [abc123] » devient « Artiste Titre »."""
-    t = re.sub(r'\s*[\[(](official.*?|free.*?|[\w-]{11})[\])]', '', nom.replace('_', ' '), flags=re.IGNORECASE)
+    # l'identifiant YouTube d'abord : il peut contenir un « _ ». Un mot ordinaire de 11 lettres n'en est pas un.
+    t = re.sub(r'\s*\[(?![A-Z]?[a-z]+\]|[A-Z]+\])[A-Za-z0-9_-]{11}\]', '', nom)
+    t = re.sub(r'\s*[\[(](official.*?|free([ -]*(download|dl|release|track)\b.*?)?)[\])]', '', t.replace('_', ' '), flags=re.IGNORECASE)
     t = re.sub(r'^\d{1,3}\s*[-.)]\s*', '', t)
     return re.sub(r'\s+', ' ', t).strip() or nom
 
