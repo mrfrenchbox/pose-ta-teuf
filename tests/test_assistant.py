@@ -44,6 +44,14 @@ def test_les_autres_reglages_sont_gardes(machine):
     assert json.loads((machine / 'reglages.json').read_text(encoding='utf-8'))['musique'] == '/sons'
 
 
+def test_un_dossier_regle_trop_haut_est_corrige(machine):
+    trop_haut = {'vise': machine / 'VODKA', 'jeu': machine / 'GTA', 'openrage': machine / 'outil'}
+    (machine / 'reglages.json').write_text(json.dumps({c: p.as_posix() for c, p in trop_haut.items()}), encoding='utf-8')
+    assistant.regler(repondre())        # aucune question : on a de quoi trouver tout seul
+    assert reglages.exiger('jeu', 'levels.rpf') == machine / 'GTA' / 'game'
+    assert reglages.exiger('openrage').is_file()
+
+
 def test_sans_openrage_on_installe_sans_fabriquer(machine, monkeypatch):
     faits = []
     monkeypatch.setattr(installation, 'installer', lambda: faits.append('installer'))

@@ -45,8 +45,11 @@ def regler(lire: Callable[[str], str]) -> None:
     actuels = reglages.lire()
     nouveaux = {}
     for cle in QUESTIONS:
-        if actuels[cle] and trouver(cle, str(actuels[cle])):
-            print(f'[ok] {cle} : {actuels[cle]}')
+        chemin = trouver(cle, str(actuels[cle])) if actuels[cle] else None
+        if chemin:
+            print(f'[ok] {cle} : {chemin}')
+            if chemin != actuels[cle]:      # réglé un dossier trop haut : on garde le bon
+                nouveaux[cle] = chemin.as_posix()
             continue
         chemin = demander(cle, lire)
         if chemin:
